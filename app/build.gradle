@@ -1,0 +1,41 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.zekakulesi.oyun'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.zekakulesi.oyun"   // Play'de benzersiz olmalı; istersen değiştir
+        minSdk 26
+        targetSdk 36                          // Google Play: yeni uygulamalar API 36 hedeflemeli
+        versionCode 1                         // Her güncellemede 1 artır
+        versionName "1.0"
+
+        // ⚠️ YAYINDAN ÖNCE: AdMob'dan aldığın gerçek kimliklerle değiştir.
+        // Şu anki değerler Google'ın resmi TEST kimlikleridir (gerçek gelir getirmez).
+        manifestPlaceholders = [admobAppId: "ca-app-pub-3940256099942544~3347511713"]
+        buildConfigField "String", "REWARDED_ID",     '"ca-app-pub-3940256099942544/5224354917"'
+        buildConfigField "String", "INTERSTITIAL_ID", '"ca-app-pub-3940256099942544/1033173712"'
+    }
+    buildFeatures { buildConfig true }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.android.gms:play-services-ads:25.4.0'
+    implementation 'com.google.android.ump:user-messaging-platform:3.2.0'
+    implementation 'com.android.billingclient:billing:8.3.0'
+}

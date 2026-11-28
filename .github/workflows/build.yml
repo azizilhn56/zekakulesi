@@ -1,0 +1,47 @@
+name: AAB derle
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: SDK 36 kur
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Derle (imzasız release AAB)
+        id: gradle
+        continue-on-error: true
+        run: |
+          chmod +x gradlew
+          set -o pipefail
+          ./gradlew bundleRelease --stacktrace --no-daemon 2>&1 | tee build.log
+
+      - name: Sonucu build-output dalına koy
+        if: always()
+        run: |
+          mkdir -p /tmp/out
+          cp build.log /tmp/out/ || true
+          cp app/build/outputs/bundle/release/app-release.aab /tmp/out/ 2>/dev/null || echo "AAB yok" > /tmp/out/HATA.txt
+          echo "${{ steps.gradle.outcome }} $(date -u)" > /tmp/out/durum.txt
+          cd /tmp/out
+          git init -q -b build-output
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A && git commit -qm "Derleme çıktısı ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" build-output
